@@ -1,0 +1,487 @@
+{
+  "schemaVersion": 1,
+  "notes": "Curated starter care database for Tend. Intervals are in DAYS and are sensible defaults the user can override per plant. 'summer' and 'winter' intervals are provided where growth slows seasonally; if your model only uses a single interval in v1, use the 'default' value and keep the seasonal pair for later. A null interval means the task is generally not applicable / not on a schedule for that plant (the user can still add it manually). 'difficulty' is a rough 1 (easy) to 3 (fussy) guide.",
+  "taskTypes": ["water", "feed", "prune", "repot", "rotate", "mist"],
+  "plants": [
+    {
+      "commonName": "Snake Plant",
+      "botanicalName": "Dracaena trifasciata",
+      "environment": "indoor",
+      "light": "Low to bright indirect",
+      "difficulty": 1,
+      "care": {
+        "water":  { "default": 14, "summer": 10, "winter": 21 },
+        "feed":   { "default": 56, "summer": 42, "winter": null },
+        "prune":  { "default": 180 },
+        "repot":  { "default": 730 },
+        "rotate": { "default": 30 },
+        "mist":   { "default": null }
+      },
+      "notes": "Very drought tolerant. The fastest way to kill one is overwatering — let the soil dry out fully between waterings."
+    },
+    {
+      "commonName": "Pothos",
+      "botanicalName": "Epipremnum aureum",
+      "environment": "indoor",
+      "light": "Low to bright indirect",
+      "difficulty": 1,
+      "care": {
+        "water":  { "default": 7, "summer": 7, "winter": 12 },
+        "feed":   { "default": 30, "summer": 21, "winter": 60 },
+        "prune":  { "default": 60 },
+        "repot":  { "default": 365 },
+        "rotate": { "default": 14 },
+        "mist":   { "default": null }
+      },
+      "notes": "Forgiving trailing plant. Leaves droop slightly when thirsty, which makes it easy to read."
+    },
+    {
+      "commonName": "Monstera",
+      "botanicalName": "Monstera deliciosa",
+      "environment": "indoor",
+      "light": "Bright indirect",
+      "difficulty": 2,
+      "care": {
+        "water":  { "default": 7, "summer": 7, "winter": 12 },
+        "feed":   { "default": 30, "summer": 21, "winter": 60 },
+        "prune":  { "default": 90 },
+        "repot":  { "default": 365 },
+        "rotate": { "default": 14 },
+        "mist":   { "default": 7 }
+      },
+      "notes": "Likes a moss pole to climb. Wipe leaves occasionally to keep them dust-free and glossy."
+    },
+    {
+      "commonName": "ZZ Plant",
+      "botanicalName": "Zamioculcas zamiifolia",
+      "environment": "indoor",
+      "light": "Low to bright indirect",
+      "difficulty": 1,
+      "care": {
+        "water":  { "default": 16, "summer": 14, "winter": 24 },
+        "feed":   { "default": 60, "summer": 42, "winter": null },
+        "prune":  { "default": 180 },
+        "repot":  { "default": 730 },
+        "rotate": { "default": 30 },
+        "mist":   { "default": null }
+      },
+      "notes": "Stores water in its rhizomes, so it tolerates neglect. Err on the side of underwatering."
+    },
+    {
+      "commonName": "Peace Lily",
+      "botanicalName": "Spathiphyllum",
+      "environment": "indoor",
+      "light": "Low to medium indirect",
+      "difficulty": 2,
+      "care": {
+        "water":  { "default": 5, "summer": 4, "winter": 8 },
+        "feed":   { "default": 42, "summer": 28, "winter": null },
+        "prune":  { "default": 90 },
+        "repot":  { "default": 365 },
+        "rotate": { "default": 14 },
+        "mist":   { "default": 4 }
+      },
+      "notes": "Dramatically droops when thirsty and recovers fast after watering — a very honest plant. Enjoys humidity."
+    },
+    {
+      "commonName": "Spider Plant",
+      "botanicalName": "Chlorophytum comosum",
+      "environment": "indoor",
+      "light": "Bright indirect",
+      "difficulty": 1,
+      "care": {
+        "water":  { "default": 7, "summer": 6, "winter": 12 },
+        "feed":   { "default": 30, "summer": 21, "winter": 60 },
+        "prune":  { "default": 120 },
+        "repot":  { "default": 365 },
+        "rotate": { "default": 14 },
+        "mist":   { "default": null }
+      },
+      "notes": "Produces baby 'pups' you can pot up. Brown leaf tips usually mean tap water minerals — rainwater helps."
+    },
+    {
+      "commonName": "Rubber Plant",
+      "botanicalName": "Ficus elastica",
+      "environment": "indoor",
+      "light": "Bright indirect",
+      "difficulty": 2,
+      "care": {
+        "water":  { "default": 9, "summer": 7, "winter": 14 },
+        "feed":   { "default": 30, "summer": 21, "winter": 60 },
+        "prune":  { "default": 120 },
+        "repot":  { "default": 365 },
+        "rotate": { "default": 14 },
+        "mist":   { "default": 10 }
+      },
+      "notes": "Wipe the broad leaves to keep them shiny. Dislikes being moved around too much."
+    },
+    {
+      "commonName": "Fiddle Leaf Fig",
+      "botanicalName": "Ficus lyrata",
+      "environment": "indoor",
+      "light": "Bright indirect",
+      "difficulty": 3,
+      "care": {
+        "water":  { "default": 9, "summer": 7, "winter": 14 },
+        "feed":   { "default": 28, "summer": 21, "winter": null },
+        "prune":  { "default": 120 },
+        "repot":  { "default": 365 },
+        "rotate": { "default": 10 },
+        "mist":   { "default": 7 }
+      },
+      "notes": "Fussy about consistency — hates draughts, sudden moves, and inconsistent watering. Rotate regularly for even growth."
+    },
+    {
+      "commonName": "Aloe Vera",
+      "botanicalName": "Aloe barbadensis miller",
+      "environment": "indoor",
+      "light": "Bright direct",
+      "difficulty": 1,
+      "care": {
+        "water":  { "default": 16, "summer": 12, "winter": 28 },
+        "feed":   { "default": 60, "summer": 42, "winter": null },
+        "prune":  { "default": 180 },
+        "repot":  { "default": 730 },
+        "rotate": { "default": 21 },
+        "mist":   { "default": null }
+      },
+      "notes": "A succulent — wants lots of light and infrequent deep watering. Never let it sit in water."
+    },
+    {
+      "commonName": "Jade Plant",
+      "botanicalName": "Crassula ovata",
+      "environment": "indoor",
+      "light": "Bright direct",
+      "difficulty": 1,
+      "care": {
+        "water":  { "default": 16, "summer": 12, "winter": 28 },
+        "feed":   { "default": 60, "summer": 42, "winter": null },
+        "prune":  { "default": 180 },
+        "repot":  { "default": 730 },
+        "rotate": { "default": 21 },
+        "mist":   { "default": null }
+      },
+      "notes": "Plump leaves store water. Wrinkled leaves mean thirsty; soft mushy leaves mean overwatered."
+    },
+    {
+      "commonName": "Boston Fern",
+      "botanicalName": "Nephrolepis exaltata",
+      "environment": "indoor",
+      "light": "Medium indirect",
+      "difficulty": 3,
+      "care": {
+        "water":  { "default": 3, "summer": 2, "winter": 5 },
+        "feed":   { "default": 30, "summer": 21, "winter": null },
+        "prune":  { "default": 90 },
+        "repot":  { "default": 365 },
+        "rotate": { "default": 10 },
+        "mist":   { "default": 2 }
+      },
+      "notes": "Loves humidity and consistently moist (not soggy) soil. A bathroom is often a happy spot."
+    },
+    {
+      "commonName": "Calathea",
+      "botanicalName": "Calathea / Goeppertia",
+      "environment": "indoor",
+      "light": "Medium indirect",
+      "difficulty": 3,
+      "care": {
+        "water":  { "default": 5, "summer": 4, "winter": 8 },
+        "feed":   { "default": 30, "summer": 21, "winter": null },
+        "prune":  { "default": 90 },
+        "repot":  { "default": 365 },
+        "rotate": { "default": 7 },
+        "mist":   { "default": 2 }
+      },
+      "notes": "Sensitive to tap water — use filtered or rainwater. Craves humidity; leaves curl when unhappy."
+    },
+    {
+      "commonName": "Orchid (Moth)",
+      "botanicalName": "Phalaenopsis",
+      "environment": "indoor",
+      "light": "Bright indirect",
+      "difficulty": 2,
+      "care": {
+        "water":  { "default": 7, "summer": 6, "winter": 10 },
+        "feed":   { "default": 14, "summer": 14, "winter": 28 },
+        "prune":  { "default": 180 },
+        "repot":  { "default": 730 },
+        "rotate": { "default": 14 },
+        "mist":   { "default": null }
+      },
+      "notes": "Water by soaking the bark for a few minutes then draining fully. Roots should be green, not soggy."
+    },
+    {
+      "commonName": "Succulent (mixed)",
+      "botanicalName": "Various",
+      "environment": "indoor",
+      "light": "Bright direct",
+      "difficulty": 1,
+      "care": {
+        "water":  { "default": 14, "summer": 10, "winter": 28 },
+        "feed":   { "default": 60, "summer": 42, "winter": null },
+        "prune":  { "default": 180 },
+        "repot":  { "default": 730 },
+        "rotate": { "default": 14 },
+        "mist":   { "default": null }
+      },
+      "notes": "Soak-and-dry watering. Stretching (etiolation) means it needs more light."
+    },
+    {
+      "commonName": "Herb — Basil",
+      "botanicalName": "Ocimum basilicum",
+      "environment": "indoor",
+      "light": "Bright direct",
+      "difficulty": 2,
+      "care": {
+        "water":  { "default": 2, "summer": 1, "winter": 3 },
+        "feed":   { "default": 21, "summer": 14, "winter": null },
+        "prune":  { "default": 7 },
+        "repot":  { "default": 365 },
+        "rotate": { "default": 5 },
+        "mist":   { "default": null }
+      },
+      "notes": "Pinch the growing tips often to keep it bushy and stop it flowering. Thirsty in warm spots."
+    },
+    {
+      "commonName": "Herb — Mint",
+      "botanicalName": "Mentha",
+      "environment": "outdoor",
+      "light": "Partial sun",
+      "difficulty": 1,
+      "care": {
+        "water":  { "default": 3, "summer": 2, "winter": 6 },
+        "feed":   { "default": 30, "summer": 21, "winter": null },
+        "prune":  { "default": 14 },
+        "repot":  { "default": 365 },
+        "rotate": { "default": null },
+        "mist":   { "default": null }
+      },
+      "notes": "Vigorous and invasive — keep it in a pot or it will take over a bed. Harvest often."
+    },
+    {
+      "commonName": "Tomato",
+      "botanicalName": "Solanum lycopersicum",
+      "environment": "outdoor",
+      "light": "Full sun",
+      "difficulty": 2,
+      "care": {
+        "water":  { "default": 2, "summer": 1, "winter": null },
+        "feed":   { "default": 7, "summer": 7, "winter": null },
+        "prune":  { "default": 7 },
+        "repot":  { "default": null },
+        "rotate": { "default": null },
+        "mist":   { "default": null }
+      },
+      "notes": "In Ireland usually best in a greenhouse or sunny sheltered spot. Feed weekly once fruit sets; pinch out side shoots on cordon types."
+    },
+    {
+      "commonName": "Strawberry",
+      "botanicalName": "Fragaria × ananassa",
+      "environment": "outdoor",
+      "light": "Full sun",
+      "difficulty": 2,
+      "care": {
+        "water":  { "default": 2, "summer": 2, "winter": 7 },
+        "feed":   { "default": 14, "summer": 10, "winter": null },
+        "prune":  { "default": 30 },
+        "repot":  { "default": 365 },
+        "rotate": { "default": null },
+        "mist":   { "default": null }
+      },
+      "notes": "Net against birds when fruiting. Remove runners unless you want to propagate new plants."
+    },
+    {
+      "commonName": "Lavender",
+      "botanicalName": "Lavandula",
+      "environment": "outdoor",
+      "light": "Full sun",
+      "difficulty": 2,
+      "care": {
+        "water":  { "default": 10, "summer": 7, "winter": 21 },
+        "feed":   { "default": null },
+        "prune":  { "default": 365 },
+        "repot":  { "default": 730 },
+        "rotate": { "default": null },
+        "mist":   { "default": null }
+      },
+      "notes": "Wants free-draining soil and dislikes wet Irish winters — gritty soil and a sheltered sunny spot help. Prune after flowering, not into old wood."
+    },
+    {
+      "commonName": "Rose",
+      "botanicalName": "Rosa",
+      "environment": "outdoor",
+      "light": "Full sun",
+      "difficulty": 2,
+      "care": {
+        "water":  { "default": 4, "summer": 3, "winter": 14 },
+        "feed":   { "default": 28, "summer": 21, "winter": null },
+        "prune":  { "default": 365 },
+        "repot":  { "default": null },
+        "rotate": { "default": null },
+        "mist":   { "default": null }
+      },
+      "notes": "Main prune in late winter/early spring. Deadhead through summer to keep blooms coming. Feed in spring and midsummer."
+    },
+    {
+      "commonName": "Hydrangea",
+      "botanicalName": "Hydrangea macrophylla",
+      "environment": "outdoor",
+      "light": "Partial sun",
+      "difficulty": 2,
+      "care": {
+        "water":  { "default": 3, "summer": 2, "winter": 10 },
+        "feed":   { "default": 30, "summer": 28, "winter": null },
+        "prune":  { "default": 365 },
+        "repot":  { "default": null },
+        "rotate": { "default": null },
+        "mist":   { "default": null }
+      },
+      "notes": "Thirsty (the name means 'water vessel'). Leave old flower heads on over winter for frost protection, prune in early spring."
+    },
+    {
+      "commonName": "Fuchsia",
+      "botanicalName": "Fuchsia",
+      "environment": "outdoor",
+      "light": "Partial sun",
+      "difficulty": 2,
+      "care": {
+        "water":  { "default": 3, "summer": 2, "winter": 10 },
+        "feed":   { "default": 14, "summer": 10, "winter": null },
+        "prune":  { "default": 365 },
+        "repot":  { "default": 730 },
+        "rotate": { "default": null },
+        "mist":   { "default": null }
+      },
+      "notes": "Hardy varieties do well in Irish gardens. Prune back in spring once new growth appears."
+    },
+    {
+      "commonName": "Geranium (Pelargonium)",
+      "botanicalName": "Pelargonium",
+      "environment": "outdoor",
+      "light": "Full sun",
+      "difficulty": 1,
+      "care": {
+        "water":  { "default": 4, "summer": 3, "winter": 12 },
+        "feed":   { "default": 14, "summer": 10, "winter": null },
+        "prune":  { "default": 60 },
+        "repot":  { "default": 365 },
+        "rotate": { "default": null },
+        "mist":   { "default": null }
+      },
+      "notes": "Deadhead regularly for continuous flowers. Bring tender types under cover before frost."
+    },
+    {
+      "commonName": "Clematis",
+      "botanicalName": "Clematis",
+      "environment": "outdoor",
+      "light": "Full sun",
+      "difficulty": 2,
+      "care": {
+        "water":  { "default": 4, "summer": 3, "winter": 14 },
+        "feed":   { "default": 30, "summer": 28, "winter": null },
+        "prune":  { "default": 365 },
+        "repot":  { "default": null },
+        "rotate": { "default": null },
+        "mist":   { "default": null }
+      },
+      "notes": "Likes 'head in sun, feet in shade' — mulch the roots. Pruning group matters; check which type before cutting back."
+    },
+    {
+      "commonName": "Boxwood",
+      "botanicalName": "Buxus sempervirens",
+      "environment": "outdoor",
+      "light": "Partial sun",
+      "difficulty": 2,
+      "care": {
+        "water":  { "default": 7, "summer": 5, "winter": 21 },
+        "feed":   { "default": 60, "summer": 42, "winter": null },
+        "prune":  { "default": 120 },
+        "repot":  { "default": 730 },
+        "rotate": { "default": null },
+        "mist":   { "default": null }
+      },
+      "notes": "Clip to shape in early summer. Watch for box blight in damp conditions — good airflow helps."
+    },
+    {
+      "commonName": "Japanese Maple",
+      "botanicalName": "Acer palmatum",
+      "environment": "outdoor",
+      "light": "Partial sun",
+      "difficulty": 2,
+      "care": {
+        "water":  { "default": 4, "summer": 3, "winter": 14 },
+        "feed":   { "default": 60, "summer": 42, "winter": null },
+        "prune":  { "default": 365 },
+        "repot":  { "default": 730 },
+        "rotate": { "default": null },
+        "mist":   { "default": null }
+      },
+      "notes": "Shelter from harsh wind and strong midday sun to prevent leaf scorch. Prune only in winter when dormant."
+    },
+    {
+      "commonName": "Tulip (potted/bedding)",
+      "botanicalName": "Tulipa",
+      "environment": "outdoor",
+      "light": "Full sun",
+      "difficulty": 1,
+      "care": {
+        "water":  { "default": 5, "summer": 4, "winter": 14 },
+        "feed":   { "default": 21, "summer": null, "winter": null },
+        "prune":  { "default": null },
+        "repot":  { "default": 365 },
+        "rotate": { "default": null },
+        "mist":   { "default": null }
+      },
+      "notes": "Plant bulbs in autumn. Let foliage die back naturally after flowering to feed next year's bulb."
+    },
+    {
+      "commonName": "Hosta",
+      "botanicalName": "Hosta",
+      "environment": "outdoor",
+      "light": "Shade to partial sun",
+      "difficulty": 1,
+      "care": {
+        "water":  { "default": 3, "summer": 2, "winter": 10 },
+        "feed":   { "default": 30, "summer": 28, "winter": null },
+        "prune":  { "default": 365 },
+        "repot":  { "default": 730 },
+        "rotate": { "default": null },
+        "mist":   { "default": null }
+      },
+      "notes": "Shade lover, great for damp Irish gardens. Slugs and snails adore it — protect young leaves."
+    },
+    {
+      "commonName": "Fern (Garden/Hardy)",
+      "botanicalName": "Dryopteris / Polystichum",
+      "environment": "outdoor",
+      "light": "Shade",
+      "difficulty": 1,
+      "care": {
+        "water":  { "default": 4, "summer": 3, "winter": 14 },
+        "feed":   { "default": 60, "summer": 42, "winter": null },
+        "prune":  { "default": 365 },
+        "repot":  { "default": null },
+        "rotate": { "default": null },
+        "mist":   { "default": null }
+      },
+      "notes": "Happy in shade and moisture. Cut back tired old fronds in late winter before new growth unfurls."
+    },
+    {
+      "commonName": "Apple Tree",
+      "botanicalName": "Malus domestica",
+      "environment": "outdoor",
+      "light": "Full sun",
+      "difficulty": 2,
+      "care": {
+        "water":  { "default": 7, "summer": 5, "winter": 21 },
+        "feed":   { "default": 90, "summer": null, "winter": null },
+        "prune":  { "default": 365 },
+        "repot":  { "default": null },
+        "rotate": { "default": null },
+        "mist":   { "default": null }
+      },
+      "notes": "Prune in winter when dormant for shape and structure. Water young trees well in their first couple of years."
+    }
+  ]
+}
