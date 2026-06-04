@@ -39,6 +39,7 @@ struct AddEditPlantView: View {
     // Suggestions
     @State private var dbMatch: PlantCareDefaults? = nil
     @State private var showDefaultsPrompt = false
+    @State private var handledSpecies: String? = nil
 
     // AI
     @State private var aiStatus: AIStatus = .idle
@@ -82,7 +83,9 @@ struct AddEditPlantView: View {
                 }
                 let match = CareDatabaseService.shared.defaults(for: new)
                 dbMatch = match
-                showDefaultsPrompt = match != nil && !isEditing
+                if let match, !isEditing, match.commonName != handledSpecies {
+                    showDefaultsPrompt = true
+                }
             }
             .onChange(of: selectedItems) { _, items in
                 loadPhotos(from: items)
@@ -96,8 +99,16 @@ struct AddEditPlantView: View {
                 }
             }
             .alert("Apply defaults for \(dbMatch?.commonName ?? speciesName)?", isPresented: $showDefaultsPrompt) {
-                Button("Apply") { applyDBDefaults() }
-                Button("Skip", role: .cancel) {}
+                Button("Apply") {
+                    if let name = dbMatch?.commonName {
+                        speciesName = name
+                        handledSpecies = name
+                    }
+                    applyDBDefaults()
+                }
+                Button("Skip", role: .cancel) {
+                    handledSpecies = dbMatch?.commonName
+                }
             } message: {
                 Text("Tend has care data for this plant. Apply suggested intervals?")
             }
@@ -442,6 +453,7 @@ struct AddEditPlantView: View {
             NotificationService.shared.schedule(task: task, plant: target)
         }
 
+        WidgetReloadService.reloadAll()
         dismiss()
     }
 }

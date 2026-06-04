@@ -164,6 +164,7 @@ struct DashboardView: View {
         context.insert(event)
         plant.careHistory.append(event)
         NotificationService.shared.schedule(task: task, plant: plant)
+        WidgetReloadService.reloadAll()
         justCompleted = task.id
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
             justCompleted = nil

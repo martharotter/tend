@@ -41,6 +41,10 @@ targets:
         UILaunchScreen:
           UIColorName: ""
           UIImageName: ""
+        CFBundleURLTypes:
+          - CFBundleURLSchemes:
+              - tend
+            CFBundleURLName: com.martha.Tend
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.martha.Tend
@@ -48,3 +52,36 @@ targets:
         SUPPORTS_MAC_CATALYST: "NO"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: ""
+        CODE_SIGN_ENTITLEMENTS: Tend/Tend.entitlements
+    dependencies:
+      - target: TendWidget
+        embed: true
+        codeSign: true
+
+  TendWidget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: TendWidget
+        excludes:
+          - "Resources/Info.plist"
+      - path: Tend/Models
+      - path: Tend/Extensions
+      - path: Tend/Shared
+    info:
+      path: TendWidget/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Tend Widget
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.martha.Tend.TendWidget
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
+        CODE_SIGN_ENTITLEMENTS: TendWidget/TendWidget.entitlements
+        SWIFT_VERSION: "6.0"
+        SWIFT_STRICT_CONCURRENCY: minimal

@@ -1,29 +1,15 @@
 import SwiftUI
 import SwiftData
+import WidgetKit
 
 @main
 struct TendApp: App {
+    @Environment(\.scenePhase) private var scenePhase
     let container: ModelContainer
 
     init() {
-        do {
-            let schema = Schema([
-                Plant.self,
-                PlantPhoto.self,
-                CareTask.self,
-                CareEvent.self,
-            ])
-            // CloudKit: to enable iCloud sync, replace with:
-            //   ModelConfiguration(schema: schema, cloudKitDatabase: .automatic)
-            // and enable the CloudKit capability in the Xcode target (Signing & Capabilities).
-            // Also add your iCloud container ID in the Apple Developer portal.
-            // Note: PlantPhoto.imageData is large binary — consider moving photos to CloudKit Assets
-            // (CKAsset) before enabling sync for a smooth user experience.
-            let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
-            container = try ModelContainer(for: schema, configurations: [config])
-        } catch {
-            fatalError("Could not create ModelContainer: \(error)")
-        }
+        migrateDefaultStoreIfNeeded()
+        container = makeSharedModelContainer(cloudKitDatabase: .automatic)
     }
 
     var body: some Scene {
@@ -34,5 +20,10 @@ struct TendApp: App {
                 .preferredColorScheme(.light)
         }
         .modelContainer(container)
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                WidgetCenter.shared.reloadAllTimelines()
+            }
+        }
     }
 }

@@ -121,7 +121,10 @@ struct SettingsView: View {
                 handleImport(result: result)
             }
             .alert("Load sample plants?", isPresented: $showLoadSampleAlert) {
-                Button("Load") { SampleDataService.insertSampleData(into: context) }
+                Button("Load") {
+                    SampleDataService.insertSampleData(into: context)
+                    WidgetReloadService.reloadAll()
+                }
                 Button("Cancel", role: .cancel) {}
             } message: {
                 Text("This adds 6 sample plants with realistic care history. Clear them any time from this screen.")
@@ -130,6 +133,7 @@ struct SettingsView: View {
                 Button("Delete All", role: .destructive) {
                     for plant in plants { NotificationService.shared.cancelAll(for: plant) }
                     SampleDataService.deleteAllPlants(from: context)
+                    WidgetReloadService.reloadAll()
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
