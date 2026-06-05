@@ -1,1 +1,1 @@
-typealias PlantPhoto = TendSchemaV2.PlantPhoto
+typealias PlantPhoto = TendSchemaV3.PlantPhoto

@@ -8,8 +8,6 @@ private let storeLog = Logger(subsystem: appGroupID, category: "SharedStore")
 
 // MARK: - Stable store URL
 
-/// The canonical SQLite URL inside the App Group container.
-/// Both the main app and the widget extension open this path.
 var sharedStoreURL: URL {
     guard let groupURL = FileManager.default.containerURL(
         forSecurityApplicationGroupIdentifier: appGroupID
@@ -25,11 +23,10 @@ var sharedStoreURL: URL {
 
 // MARK: - Container factory
 
-func makeSharedModelContainer(
-    cloudKitDatabase: ModelConfiguration.CloudKitDatabase = .none
-) -> ModelContainer {
+func makeSharedModelContainer(useCloudKit: Bool = false) -> ModelContainer {
     let schema = Schema([Plant.self, PlantPhoto.self, CareTask.self, CareEvent.self])
     let url = sharedStoreURL
+    let cloudKitDatabase: ModelConfiguration.CloudKitDatabase = useCloudKit ? .automatic : .none
     let config = ModelConfiguration(schema: schema, url: url, cloudKitDatabase: cloudKitDatabase)
 
     do {
@@ -59,7 +56,6 @@ func migrateDefaultStoreIfNeeded() {
     let oldURL = appSupportURL.appendingPathComponent("default.store")
     let newURL = sharedStoreURL
 
-    // Skip if source doesn't exist or destination is already in place.
     guard FileManager.default.fileExists(atPath: oldURL.path),
           !FileManager.default.fileExists(atPath: newURL.path)
     else { return }
@@ -74,12 +70,7 @@ func migrateDefaultStoreIfNeeded() {
             try FileManager.default.copyItem(at: src, to: dst)
             storeLog.info("  copied \(src.lastPathComponent)")
         } catch {
-            // Non-fatal: WAL/SHM files may not exist on a clean checkpoint.
             storeLog.error("  failed to copy \(src.lastPathComponent): \(error)")
         }
     }
-
-    // TODO: After confirming the migration works across at least one launch,
-    // the old store files at \(oldURL.path) can be removed manually or via a
-    // cleanup pass. Not deleting automatically in v1.
 }

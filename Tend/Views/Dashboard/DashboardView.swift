@@ -162,7 +162,7 @@ struct DashboardView: View {
         let event = task.markDone()
         event.plant = plant
         context.insert(event)
-        plant.careHistory.append(event)
+        plant.careHistory = (plant.careHistory ?? []) + [event]
         NotificationService.shared.schedule(task: task, plant: plant)
         WidgetReloadService.reloadAll()
         justCompleted = task.id

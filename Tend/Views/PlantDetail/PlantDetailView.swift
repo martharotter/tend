@@ -15,17 +15,17 @@ struct PlantDetailView: View {
     enum AIStatus { case idle, loading, done, error }
 
     private var sortedPhotos: [PlantPhoto] {
-        plant.photos.sorted { $0.sortOrder < $1.sortOrder }
+        (plant.photos ?? []).sorted { $0.sortOrder < $1.sortOrder }
     }
 
     private var sortedTasks: [CareTask] {
-        plant.careTasks
+        (plant.careTasks ?? [])
             .filter { $0.isEnabled }
             .sorted { $0.taskType.sortOrder < $1.taskType.sortOrder }
     }
 
     private var sortedHistory: [CareEvent] {
-        plant.careHistory.sorted { $0.completedAt > $1.completedAt }
+        (plant.careHistory ?? []).sorted { $0.completedAt > $1.completedAt }
     }
 
     var body: some View {
@@ -302,7 +302,7 @@ struct PlantDetailView: View {
         let event = task.markDone()
         event.plant = plant
         context.insert(event)
-        plant.careHistory.append(event)
+        plant.careHistory = (plant.careHistory ?? []) + [event]
         NotificationService.shared.schedule(task: task, plant: plant)
     }
 
@@ -338,13 +338,13 @@ struct PlantDetailView: View {
 
         for (type, interval) in intervalMap {
             if let days = interval {
-                if let existing = plant.careTasks.first(where: { $0.taskType == type }) {
+                if let existing = (plant.careTasks ?? []).first(where: { $0.taskType == type }) {
                     existing.intervalDays = days
                 } else {
                     let task = CareTask(taskType: type, intervalDays: days)
                     task.plant = plant
                     context.insert(task)
-                    plant.careTasks.append(task)
+                    plant.careTasks = (plant.careTasks ?? []) + [task]
                 }
             }
         }

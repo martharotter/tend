@@ -28,7 +28,7 @@ struct DueItemsLoader {
             }
             .map { task in
                 let plant = task.plant!
-                let primaryPhoto = plant.photos.min(by: { $0.sortOrder < $1.sortOrder })
+                let primaryPhoto = (plant.photos ?? []).min(by: { $0.sortOrder < $1.sortOrder })
                 let cache = ThumbnailCache.shared
                 return DueItem(
                     id: plant.id,

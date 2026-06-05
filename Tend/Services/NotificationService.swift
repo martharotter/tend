@@ -53,7 +53,7 @@ final class NotificationService: NSObject {
     }
 
     func rescheduleAll(plant: Plant) {
-        for task in plant.careTasks where task.isEnabled {
+        for task in (plant.careTasks ?? []) where task.isEnabled {
             schedule(task: task, plant: plant)
         }
     }

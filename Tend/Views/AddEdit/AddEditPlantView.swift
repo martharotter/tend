@@ -341,11 +341,11 @@ struct AddEditPlantView: View {
             acquisitionDate = date
             hasAcquisitionDate = true
         }
-        photoImages = p.photos
+        photoImages = (p.photos ?? [])
             .sorted { $0.sortOrder < $1.sortOrder }
             .compactMap { UIImage(data: $0.imageData) }
 
-        for task in p.careTasks where task.isEnabled {
+        for task in (p.careTasks ?? []) where task.isEnabled {
             if let idx = taskConfigs.firstIndex(where: { $0.type == task.taskType }) {
                 taskConfigs[idx].isEnabled = true
                 taskConfigs[idx].intervalDays = task.intervalDays
@@ -427,7 +427,7 @@ struct AddEditPlantView: View {
         target.acquisitionDate = hasAcquisitionDate ? acquisitionDate : nil
 
         // Sync photos
-        let existing_photos = target.photos
+        let existing_photos = target.photos ?? []
         for photo in existing_photos { context.delete(photo) }
         target.photos = []
         for (idx, img) in photoImages.enumerated() {
@@ -435,12 +435,12 @@ struct AddEditPlantView: View {
                 let photo = PlantPhoto(imageData: data, sortOrder: idx)
                 photo.plant = target
                 context.insert(photo)
-                target.photos.append(photo)
+                target.photos?.append(photo)
             }
         }
 
         // Sync care tasks
-        let existingTasks = target.careTasks
+        let existingTasks = target.careTasks ?? []
         for t in existingTasks { context.delete(t) }
         target.careTasks = []
         let now = Date()
@@ -449,7 +449,7 @@ struct AddEditPlantView: View {
             task.nextDue = Calendar.current.date(byAdding: .day, value: config.intervalDays, to: now)
             task.plant = target
             context.insert(task)
-            target.careTasks.append(task)
+            target.careTasks?.append(task)
             NotificationService.shared.schedule(task: task, plant: target)
         }
 

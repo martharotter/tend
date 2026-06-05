@@ -41,6 +41,8 @@ targets:
         UILaunchScreen:
           UIColorName: ""
           UIImageName: ""
+        UIBackgroundModes:
+          - remote-notification
         CFBundleURLTypes:
           - CFBundleURLSchemes:
               - tend

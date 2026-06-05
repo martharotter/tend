@@ -67,7 +67,7 @@ struct DashboardTaskRow: View {
     var body: some View {
         HStack(spacing: 12) {
             // Plant photo thumbnail
-            if let photo = task.plant?.photos.min(by: { $0.sortOrder < $1.sortOrder }),
+            if let photo = (task.plant?.photos ?? []).min(by: { $0.sortOrder < $1.sortOrder }),
                let image = UIImage(data: photo.imageData) {
                 Image(uiImage: image)
                     .resizable()

@@ -9,7 +9,7 @@ struct TendApp: App {
 
     init() {
         migrateDefaultStoreIfNeeded()
-        container = makeSharedModelContainer(cloudKitDatabase: .automatic)
+        container = makeSharedModelContainer(useCloudKit: true)
     }
 
     var body: some Scene {

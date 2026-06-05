@@ -1,1 +1,1 @@
-typealias Plant = TendSchemaV2.Plant
+typealias Plant = TendSchemaV3.Plant

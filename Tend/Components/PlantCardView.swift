@@ -4,12 +4,12 @@ struct PlantCardView: View {
     let plant: Plant
 
     private var primaryPhoto: UIImage? {
-        guard let data = plant.photos.min(by: { $0.sortOrder < $1.sortOrder })?.imageData else { return nil }
+        guard let data = (plant.photos ?? []).min(by: { $0.sortOrder < $1.sortOrder })?.imageData else { return nil }
         return UIImage(data: data)
     }
 
     private var dueTasks: [CareTask] {
-        plant.careTasks.filter { $0.isDueOrOverdue && $0.isEnabled }
+        (plant.careTasks ?? []).filter { $0.isDueOrOverdue && $0.isEnabled }
     }
 
     var body: some View {

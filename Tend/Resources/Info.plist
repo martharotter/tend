@@ -35,6 +35,10 @@
 	<string>Tend uses your camera to photograph your plants.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Tend accesses your photo library to add plant photos.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

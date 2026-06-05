@@ -23,6 +23,7 @@
 		55BB26D356A0281D357DEC0C /* CameraPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF3F0978FEC772387C5BC154 /* CameraPickerView.swift */; };
 		5F8629AE58A64E90AA86D8D1 /* PlantCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75499847E1A65E2EFBEC2360 /* PlantCardView.swift */; };
 		627691F890D50F3528F3F8A4 /* TendApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68C3A6B657AF9DF2AA5D0459 /* TendApp.swift */; };
+		6821351F75F1587D211BBF3A /* TendSchemaV3.swift in Sources */ = {isa = PBXBuildFile; fileRef = 382C94D52AD3056C6AD281A3 /* TendSchemaV3.swift */; };
 		6E479942BB65E22FB6643D7C /* ActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8297BA65D4B281705119630 /* ActivityView.swift */; };
 		72AB83ACFC603EBC70E2E6BD /* plant_care_database.json in Resources */ = {isa = PBXBuildFile; fileRef = 7A9DE653DDF5C22DA27163A4 /* plant_care_database.json */; };
 		7865342083D731DB8659DC73 /* PlantPhoto.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70330E1E7FEBC97229D63579 /* PlantPhoto.swift */; };
@@ -58,6 +59,7 @@
 		E994648B864235CDBB4CEF53 /* TendSchemaV1.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BC79FDCB7D1E3153739A42B /* TendSchemaV1.swift */; };
 		F01AFD98F7F0D133FFC43C4C /* TendSchemaV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E13BD97668133A2638675EC /* TendSchemaV2.swift */; };
 		F3916385C807B1FC945764ED /* PlantDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C1F2AD66A551EF2BA32A70D /* PlantDetailView.swift */; };
+		F5E7CA2D0E56F8A31B52563F /* TendSchemaV3.swift in Sources */ = {isa = PBXBuildFile; fileRef = 382C94D52AD3056C6AD281A3 /* TendSchemaV3.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -97,6 +99,7 @@
 		30B117B56646F18830F87CE6 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		3172FADA803D9655E28EF724 /* SmallWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmallWidgetView.swift; sourceTree = "<group>"; };
 		31FB36E0534208598750F28A /* TendWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TendWidgetBundle.swift; sourceTree = "<group>"; };
+		382C94D52AD3056C6AD281A3 /* TendSchemaV3.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TendSchemaV3.swift; sourceTree = "<group>"; };
 		47331515F60741B5A2666AF0 /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
 		48540805DC3392182E55B8EC /* Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Extensions.swift; sourceTree = "<group>"; };
 		488AC723F1B4D8F65308DC5F /* AnthropicService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnthropicService.swift; sourceTree = "<group>"; };
@@ -151,6 +154,7 @@
 				58A9205839F39568A11007D5 /* TendMigrationPlan.swift */,
 				9BC79FDCB7D1E3153739A42B /* TendSchemaV1.swift */,
 				1E13BD97668133A2638675EC /* TendSchemaV2.swift */,
+				382C94D52AD3056C6AD281A3 /* TendSchemaV3.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -430,6 +434,7 @@
 				BA0C2D60B2CCA4746D279E47 /* TendMigrationPlan.swift in Sources */,
 				AE20E2CD259109C4731B444E /* TendSchemaV1.swift in Sources */,
 				F01AFD98F7F0D133FFC43C4C /* TendSchemaV2.swift in Sources */,
+				F5E7CA2D0E56F8A31B52563F /* TendSchemaV3.swift in Sources */,
 				8E3F1482F56675F20222B7A9 /* TendTodayWidget.swift in Sources */,
 				DA69BD0D3BE197A44FB64BB3 /* TendWidgetBundle.swift in Sources */,
 				A9EA0C42BE9B0B05C45F5657 /* ThumbnailCache.swift in Sources */,
@@ -466,6 +471,7 @@
 				D5EB8AFB25F7037FCD9E3382 /* TendMigrationPlan.swift in Sources */,
 				E994648B864235CDBB4CEF53 /* TendSchemaV1.swift in Sources */,
 				55644CC56D178824C834A93B /* TendSchemaV2.swift in Sources */,
+				6821351F75F1587D211BBF3A /* TendSchemaV3.swift in Sources */,
 				297162D74BEED20EB5B63185 /* WidgetReloadService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

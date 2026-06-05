@@ -41,13 +41,13 @@ struct SampleDataService {
                 for _ in 0..<Int.random(in: 1...4) {
                     let event = CareEvent(taskType: task.taskType, completedAt: historyDate)
                     event.plant = plant
-                    plant.careHistory.append(event)
+                    plant.careHistory = (plant.careHistory ?? []) + [event]
                     context.insert(event)
                     historyDate = Calendar.current.date(byAdding: .day, value: -task.intervalDays, to: historyDate) ?? historyDate
                 }
 
                 task.plant = plant
-                plant.careTasks.append(task)
+                plant.careTasks = (plant.careTasks ?? []) + [task]
                 context.insert(task)
             }
 

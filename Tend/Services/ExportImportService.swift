@@ -70,15 +70,15 @@ struct ExportImportService {
                 lightConditions: p.lightConditions,
                 notes: p.notes,
                 createdAt: p.createdAt,
-                photos: p.photos.sorted { $0.sortOrder < $1.sortOrder }.map {
+                photos: (p.photos ?? []).sorted { $0.sortOrder < $1.sortOrder }.map {
                     PhotoBackup(sortOrder: $0.sortOrder, imageData: $0.imageData)
                 },
-                careTasks: p.careTasks.map {
+                careTasks: (p.careTasks ?? []).map {
                     CareTaskBackup(id: $0.id, taskTypeRaw: $0.taskTypeRaw,
                                    intervalDays: $0.intervalDays, lastCompleted: $0.lastCompleted,
                                    nextDue: $0.nextDue, isEnabled: $0.isEnabled)
                 },
-                careHistory: p.careHistory.map {
+                careHistory: (p.careHistory ?? []).map {
                     CareEventBackup(id: $0.id, taskTypeRaw: $0.taskTypeRaw,
                                     completedAt: $0.completedAt, note: $0.note)
                 }
@@ -138,7 +138,7 @@ struct ExportImportService {
                 let photo = PlantPhoto(imageData: p.imageData, sortOrder: p.sortOrder)
                 photo.plant = plant
                 context.insert(photo)
-                plant.photos.append(photo)
+                plant.photos = (plant.photos ?? []) + [photo]
             }
 
             for t in b.careTasks {
@@ -150,7 +150,7 @@ struct ExportImportService {
                 task.isEnabled = t.isEnabled
                 task.plant = plant
                 context.insert(task)
-                plant.careTasks.append(task)
+                plant.careTasks = (plant.careTasks ?? []) + [task]
             }
 
             for e in b.careHistory {
@@ -159,7 +159,7 @@ struct ExportImportService {
                 event.id = e.id
                 event.plant = plant
                 context.insert(event)
-                plant.careHistory.append(event)
+                plant.careHistory = (plant.careHistory ?? []) + [event]
             }
 
             imported += 1
