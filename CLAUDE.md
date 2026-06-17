@@ -8,27 +8,30 @@ The models are versioned so SwiftData can migrate an existing store rather than 
 
 | Version | File | Status |
 |---------|------|--------|
-| `TendSchemaV1` (1.0.0) | `Tend/Models/TendSchemaV1.swift` | current |
+| `TendSchemaV1` (1.0.0) | `Tend/Models/TendSchemaV1.swift` | historical |
+| `TendSchemaV2` (2.0.0) | `Tend/Models/TendSchemaV2.swift` | historical |
+| `TendSchemaV3` (3.0.0) | `Tend/Models/TendSchemaV3.swift` | historical |
+| `TendSchemaV4` (4.0.0) | `Tend/Models/TendSchemaV4.swift` | **current** |
 
 `Tend/Models/TendMigrationPlan.swift` lists all versions in `schemas` and all migration stages in `stages`.
 
-The four `@Model` files (`Plant.swift`, `PlantPhoto.swift`, `CareTask.swift`, `CareEvent.swift`) now contain only a `typealias` pointing into the current version. The rest of the app uses these aliases and doesn't need to know about versioning.
+The `@Model` typealias files (`Plant.swift`, `PlantPhoto.swift`, `CareTask.swift`, `CareEvent.swift`, `PlantGroup.swift`, `Routine.swift`) contain only a `typealias` pointing into the current version. The rest of the app uses these aliases and doesn't need to know about versioning.
 
 ### Recipe for adding a new property (or any schema change)
 
-1. **Copy** `TendSchemaV1.swift` to `TendSchemaV2.swift`. Rename the enum to `TendSchemaV2` and bump `versionIdentifier` to `Schema.Version(2, 0, 0)`.
-2. **Make your change** in `TendSchemaV2` only. Leave `TendSchemaV1` completely untouched — it's the migration source of truth.
-3. **Update the typealiases** in the four model files to point at `TendSchemaV2.*`.
+1. **Copy** `TendSchemaV4.swift` to `TendSchemaV5.swift`. Rename the enum to `TendSchemaV5` and bump `versionIdentifier` to `Schema.Version(5, 0, 0)`.
+2. **Make your change** in `TendSchemaV5` only. Leave `TendSchemaV4` completely untouched — it's the migration source of truth.
+3. **Update the typealiases** in the model files to point at `TendSchemaV5.*`.
 4. **Add the migration stage** in `TendMigrationPlan`:
    - For an additive change (new optional property, new model): use `.lightweight`
    - For a rename or data transform: use `.custom` with a `willMigrate` / `didMigrate` closure
    ```swift
-   static var schemas: [any VersionedSchema.Type] { [TendSchemaV1.self, TendSchemaV2.self] }
+   static var schemas: [any VersionedSchema.Type] { [..., TendSchemaV4.self, TendSchemaV5.self] }
    static var stages: [MigrationStage] {
-       [.lightweight(fromVersion: TendSchemaV1.self, toVersion: TendSchemaV2.self)]
+       [..., .lightweight(fromVersion: TendSchemaV4.self, toVersion: TendSchemaV5.self)]
    }
    ```
-5. **Build and run.** SwiftData opens the existing store, sees it's on V1, applies the lightweight stage, and continues. Your data survives.
+5. **Build and run.** SwiftData opens the existing store, sees it's on V4, applies the lightweight stage, and continues. Your data survives.
 
 ### What a crash on launch means
 
@@ -54,26 +57,33 @@ If the app hits the `fatalError` in `makeSharedModelContainer`, the error messag
 ```
 Tend/
 ├── App/             TendApp.swift (ModelContainer, app entry), ContentView.swift (TabView)
-├── Models/          SwiftData @Model classes
-├── Services/        Stateless business logic
+├── Models/          SwiftData @Model classes + typealias files
+├── Services/        App-only stateless logic (AnthropicService, NotificationService, etc.)
+├── Shared/          Compiled into BOTH Tend and TendWidget: Scheduler.swift, SharedStore.swift
 ├── Views/           One folder per screen
-├── Components/      Reusable view pieces
+├── Components/      Reusable view pieces (CareTaskRow, PlantCardView, etc.)
 ├── Extensions/      Color tokens, Date helpers, UIImage resize
 └── Resources/       Assets, JSON database, Info.plist, Secrets.plist (gitignored)
+TendTests/
+└── SchedulerTests.swift   Unit tests for Scheduler anchor/skip logic
 ```
+
+**Important:** code that must compile in the widget extension belongs in `Tend/Shared/`, not `Tend/Services/`. The widget includes `Tend/Models/`, `Tend/Extensions/`, and `Tend/Shared/` but not `Tend/Services/`. Placing app-only types (e.g. `AnthropicService`) in `Shared/` will cause widget build errors.
 
 ## Data model
 
-Four SwiftData models. All properties are optional or have defaults for CloudKit compatibility.
+Six SwiftData models. All properties are optional or have defaults for CloudKit compatibility.
 
 | Model | Key fields |
 |-------|-----------|
-| `Plant` | name, speciesName, botanicalName?, location, isIndoor, acquisitionDate?, photos, careTasks, careHistory |
+| `Plant` | name, speciesName, botanicalName?, location, isIndoor, acquisitionDate?, photos, careTasks, careHistory, groups |
 | `PlantPhoto` | imageData (Data), sortOrder, plant? (inverse) |
-| `CareTask` | taskTypeRaw (String), intervalDays, lastCompleted?, nextDue?, plant? (inverse) |
-| `CareEvent` | taskTypeRaw (String), completedAt, note?, plant? (inverse) |
+| `CareTask` | taskTypeRaw (String), intervalDays, anchorWeekday?, lastCompleted?, nextDue?, plant? (inverse) |
+| `CareEvent` | taskTypeRaw (String), completedAt, note?, isSkipped (Bool), plant? (inverse) |
+| `PlantGroup` | name, colorHex?, emoji?, plants (inverse of Plant.groups), routines (inverse of Routine.filterGroups) |
+| `Routine` | name, taskTypeRaw, anchorWeekday, filterRoom?, filterIsIndoor?, filterGroups, lastRunAt? |
 
-`CareTask.taskTypeRaw` and `CareEvent.taskTypeRaw` store the `CareTaskType` enum raw value as a String — CloudKit does not persist Swift enum types directly.
+`CareTask.taskTypeRaw`, `CareEvent.taskTypeRaw`, and `Routine.taskTypeRaw` store the `CareTaskType` enum raw value as a String — CloudKit does not persist Swift enum types directly.
 
 ## Care database
 
@@ -106,11 +116,34 @@ Permission is requested on demand from Settings rather than cold on first launch
 
 ## Scheduling logic
 
-When a task is marked done (`CareTask.markDone()`):
-1. `lastCompleted` = now
-2. `nextDue` = now + `intervalDays` (reset from actual completion, not theoretical due date)
-3. A new `CareEvent` is inserted
-4. Notification rescheduled
+All date math lives in `Tend/Shared/Scheduler.swift` (compiled into both the main app and the widget). `Scheduler` is a pure enum with static methods and no SwiftData dependency.
+
+### Two modes
+
+**Interval mode** (`anchorWeekday == nil`, or `intervalDays % 7 != 0`):
+- `nextDue = completedAt + intervalDays`
+- Default mode for all existing tasks.
+
+**Anchored mode** (`anchorWeekday` is set and `intervalDays % 7 == 0`):
+- `nextDue = start-of-day on the next occurrence of anchorWeekday on or after (completedAt + intervalDays)`
+- Anchoring only works when the interval is a whole number of weeks (7, 14, 21, 28 days). The UI greys out the anchor option otherwise.
+- `anchorWeekday` uses `Calendar.weekday` convention: 1 = Sunday … 7 = Saturday.
+
+Key rule — **the anchor never drifts**. Completing late (e.g., Friday instead of Thursday) pushes `base = completedAt + intervalDays` to the following Friday, and the next Thursday on or after that Friday is chosen. The anchor day is preserved; only the exact date adjusts.
+
+`Scheduler.canAnchor(intervalDays:)` returns `true` when anchoring is valid. `CareTask.markDone()` calls `Scheduler.nextDue(completedAt:intervalDays:anchorWeekday:)` directly — no date math in view code.
+
+### Skip rule
+
+When an anchored task is overdue (its scheduled `nextDue` is in the past):
+1. `Scheduler.skippedCycle(scheduledNextDue:intervalDays:anchorWeekday:asOf:)` returns a `SkippedCycle` with `missedDate` (the anchor day that was missed) and `newNextDue` (the next anchor day starting from tomorrow).
+2. `PlantDetailView.processSkippedCycles()` is called on `.onAppear`. It records one `CareEvent(isSkipped: true)` for the missed date and updates `task.nextDue`. Idempotency is guaranteed by checking whether a skipped event with the same `taskType` and `completedAt` date already exists in the plant's history.
+3. At most one skip is recorded per missed cycle regardless of how many anchor days were passed over.
+4. `newNextDue` is always at least tomorrow — a task overdue on its own anchor day reschedules to the *next* occurrence, not today, to avoid an instant re-due.
+
+### Bulk reschedule / Routines
+
+`Scheduler.nextOccurrence(of:from:calendar:)` returns the next occurrence of a weekday from a given date (defaults to today). Used by `RescheduleSheet` and `RoutinesView` to compute the target date when rescheduling without a completion event.
 
 ## Sample data
 
@@ -158,6 +191,9 @@ The widget caches pre-scaled JPEG thumbnails in the App Group container:
 - `DashboardView.markDone(task:)`
 - `AddEditPlantView.save()`
 - `SettingsView` "Load sample plants" and "Delete all plants" actions
+- `PlantDetailView.processSkippedCycles()` (when a skip is recorded)
+- `RescheduleSheet.applyReschedule()` (bulk reschedule)
+- `RoutinesView.applyRoutine(_:)` (routine run)
 
 ### Timeline refresh
 

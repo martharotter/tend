@@ -12,6 +12,7 @@ struct CareTaskConfig: Identifiable {
 struct AddEditPlantView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Query(sort: \Product.name) private var allProducts: [Product]
 
     var plant: Plant? = nil
 
@@ -41,6 +42,10 @@ struct AddEditPlantView: View {
     @State private var showDefaultsPrompt = false
     @State private var handledSpecies: String? = nil
 
+    // Products
+    @State private var selectedProductIDs: Set<UUID> = []
+    @State private var showProductPicker: ProductCategory? = nil
+
     // AI
     @State private var aiStatus: AIStatus = .idle
     @State private var aiError: String?
@@ -59,6 +64,7 @@ struct AddEditPlantView: View {
                 locationSection
                 acquisitionSection
                 careSection
+                productsSection
                 aiSection
                 notesSection
             }
@@ -98,6 +104,9 @@ struct AddEditPlantView: View {
                     }
                 }
             }
+            .sheet(item: $showProductPicker) { category in
+                ProductPickerSheet(category: category, selectedIDs: $selectedProductIDs)
+            }
             .alert("Apply defaults for \(dbMatch?.commonName ?? speciesName)?", isPresented: $showDefaultsPrompt) {
                 Button("Apply") {
                     if let name = dbMatch?.commonName {
@@ -116,6 +125,52 @@ struct AddEditPlantView: View {
     }
 
     // MARK: - Sections
+
+    private var productsSection: some View {
+        Section {
+            ForEach(ProductCategory.allCases) { category in
+                productCategoryRow(for: category)
+            }
+        } header: {
+            Text("Products")
+        } footer: {
+            Text("Assign feeds, pest treatments, and amendments to this plant.")
+                .font(.system(size: 12))
+        }
+    }
+
+    private func productCategoryRow(for category: ProductCategory) -> some View {
+        let assigned = allProducts.filter { selectedProductIDs.contains($0.id) && $0.category == category }
+        return Button {
+            showProductPicker = category
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: category.sfSymbol)
+                    .foregroundStyle(category.color)
+                    .frame(width: 20)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(category.displayName)
+                        .font(.system(size: 15))
+                        .foregroundStyle(.primary)
+                    if assigned.isEmpty {
+                        Text("None assigned")
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text(assigned.map(\.name).joined(separator: ", "))
+                            .font(.system(size: 12))
+                            .foregroundStyle(category.color)
+                            .lineLimit(2)
+                    }
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Color.secondary.opacity(0.5))
+            }
+        }
+        .buttonStyle(.plain)
+    }
 
     private var photoSection: some View {
         Section("Photos") {
@@ -351,6 +406,8 @@ struct AddEditPlantView: View {
                 taskConfigs[idx].intervalDays = task.intervalDays
             }
         }
+
+        selectedProductIDs = Set((p.products ?? []).map(\.id))
     }
 
     private func applyDBDefaults() {
@@ -452,6 +509,9 @@ struct AddEditPlantView: View {
             target.careTasks?.append(task)
             NotificationService.shared.schedule(task: task, plant: target)
         }
+
+        // Sync product assignments
+        target.products = allProducts.filter { selectedProductIDs.contains($0.id) }
 
         WidgetReloadService.reloadAll()
         dismiss()

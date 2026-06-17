@@ -45,9 +45,17 @@ struct CareTaskRow: View {
 
             Spacer()
 
-            Text("Every \(task.intervalDays)d")
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
+            Group {
+                if task.seasonalEnabled && task.taskType == .feed {
+                    Text("Seasonal")
+                } else if let anchor = task.anchorWeekday, Scheduler.canAnchor(intervalDays: task.intervalDays) {
+                    Text("Every \(Calendar.current.shortWeekdaySymbols[(anchor - 1) % 7])")
+                } else {
+                    Text("Every \(task.intervalDays)d")
+                }
+            }
+            .font(.system(size: 12))
+            .foregroundStyle(.secondary)
 
             Button(action: onMarkDone) {
                 Image(systemName: "checkmark.circle.fill")

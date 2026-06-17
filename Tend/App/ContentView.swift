@@ -13,9 +13,13 @@ struct ContentView: View {
                 .tabItem { Label("Plants", systemImage: "leaf.fill") }
                 .tag(1)
 
+            ProductsView()
+                .tabItem { Label("Products", systemImage: "drop.fill") }
+                .tag(2)
+
             SettingsView()
                 .tabItem { Label("Settings", systemImage: "gearshape.fill") }
-                .tag(2)
+                .tag(3)
         }
         .tint(Color.tendGreen)
         .background(Color.tendBackground)

@@ -11,6 +11,8 @@ struct PlantDetailView: View {
     @State private var aiStatus: AIStatus = .idle
     @State private var aiError: String?
     @State private var photoIndex = 0
+    @State private var taskForFeedPicker: CareTask? = nil
+    @State private var selectedProduct: Product? = nil
 
     enum AIStatus { case idle, loading, done, error }
 
@@ -37,6 +39,7 @@ struct PlantDetailView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     plantInfoSection
                     careTasksSection
+                    plantProductsSection
                     aiSection
                     historySection
                 }
@@ -60,6 +63,13 @@ struct PlantDetailView: View {
         }
         .sheet(isPresented: $showEdit) {
             AddEditPlantView(plant: plant)
+        }
+        .onAppear { processSkippedCycles() }
+        .sheet(item: $taskForFeedPicker) { task in
+            FeedPickerSheet(task: task)
+        }
+        .navigationDestination(item: $selectedProduct) { product in
+            ProductDetailView(product: product)
         }
         .alert("Delete \(plant.name)?", isPresented: $showDeleteAlert) {
             Button("Delete", role: .destructive) {
@@ -179,11 +189,15 @@ struct PlantDetailView: View {
             } else {
                 VStack(spacing: 0) {
                     ForEach(Array(sortedTasks.enumerated()), id: \.element.id) { idx, task in
-                        CareTaskRow(task: task, plant: plant) {
-                            markDone(task: task)
+                        VStack(alignment: .leading, spacing: 0) {
+                            CareTaskRow(task: task, plant: plant) {
+                                handleMarkDone(task: task)
+                            }
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 2)
+
+                            taskDetailView(for: task)
                         }
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 2)
                         if idx < sortedTasks.count - 1 {
                             Divider().padding(.horizontal, 14)
                         }
@@ -191,6 +205,157 @@ struct PlantDetailView: View {
                 }
                 .padding(.vertical, 6)
                 .tendCard()
+            }
+        }
+    }
+
+    // MARK: - Task detail (seasonal schedule + assigned feeds)
+
+    @ViewBuilder
+    private func taskDetailView(for task: CareTask) -> some View {
+        if task.taskType == .feed {
+            VStack(alignment: .leading, spacing: 0) {
+                if task.seasonalEnabled {
+                    seasonalScheduleDetail(task)
+                        .padding(.horizontal, 14)
+                        .padding(.top, 2)
+                        .padding(.bottom, 6)
+                }
+                let feeds = (plant.products ?? []).filter { $0.category == .feed && !$0.isArchived }
+                if !feeds.isEmpty {
+                    assignedFeedsRow(feeds)
+                        .padding(.horizontal, 14)
+                        .padding(.bottom, 8)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func seasonalScheduleDetail(_ task: CareTask) -> some View {
+        if let sm = task.growingSeasonStartMonth, let sd = task.growingSeasonStartDay,
+           let em = task.growingSeasonEndMonth, let ed = task.growingSeasonEndDay {
+            VStack(alignment: .leading, spacing: 3) {
+                if let gi = task.growingSeasonInterval {
+                    HStack(spacing: 5) {
+                        Image(systemName: "sun.max.fill")
+                            .font(.system(size: 10))
+                            .foregroundStyle(Color(red: 0.85, green: 0.65, blue: 0.10))
+                        Text("Every \(gi) days · \(monthDay(sm, sd)) – \(monthDay(em, ed))")
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                HStack(spacing: 5) {
+                    Image(systemName: "moon.stars.fill")
+                        .font(.system(size: 10))
+                        .foregroundStyle(Color(red: 0.50, green: 0.45, blue: 0.80))
+                    if let di = task.dormantSeasonInterval {
+                        Text("Every \(di) days in dormant season")
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text("No feed during dormant season")
+                            .font(.system(size: 12))
+                            .foregroundStyle(Color.secondary.opacity(0.55))
+                            .italic()
+                    }
+                }
+            }
+        }
+    }
+
+    private func assignedFeedsRow(_ feeds: [Product]) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 6) {
+                Image(systemName: "drop.fill")
+                    .font(.system(size: 10))
+                    .foregroundStyle(ProductCategory.feed.color.opacity(0.6))
+                ForEach(feeds) { product in
+                    Button {
+                        selectedProduct = product
+                    } label: {
+                        HStack(spacing: 3) {
+                            Text(product.name)
+                                .font(.system(size: 12, weight: .medium))
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 9, weight: .semibold))
+                        }
+                        .foregroundStyle(ProductCategory.feed.color)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(ProductCategory.feed.color.opacity(0.08))
+                        .clipShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private func monthDay(_ month: Int, _ day: Int) -> String {
+        let symbols = Calendar.current.shortMonthSymbols
+        return "\(symbols[max(0, min(month - 1, 11))]) \(day)"
+    }
+
+    // MARK: - Plant products section (pest treatments + soil amendments)
+
+    @ViewBuilder
+    private var plantProductsSection: some View {
+        let nonFeedProducts = (plant.products ?? [])
+            .filter { !$0.isArchived && $0.category != .feed }
+            .sorted { $0.name < $1.name }
+        if !nonFeedProducts.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Products")
+                    .tendSectionHeader()
+                ForEach(ProductCategory.allCases.filter { $0 != .feed }) { category in
+                    let products = nonFeedProducts.filter { $0.category == category }
+                    if !products.isEmpty {
+                        VStack(spacing: 0) {
+                            Text(category.pluralName)
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundStyle(category.color)
+                                .textCase(.uppercase)
+                                .tracking(0.5)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, 14)
+                                .padding(.top, 10)
+                                .padding(.bottom, 2)
+                            ForEach(Array(products.enumerated()), id: \.element.id) { idx, product in
+                                Button {
+                                    selectedProduct = product
+                                } label: {
+                                    HStack(spacing: 10) {
+                                        ZStack {
+                                            Circle()
+                                                .fill(category.color.opacity(0.12))
+                                                .frame(width: 28, height: 28)
+                                            Image(systemName: category.sfSymbol)
+                                                .font(.system(size: 12))
+                                                .foregroundStyle(category.color)
+                                        }
+                                        Text(product.name)
+                                            .font(.system(size: 14))
+                                            .foregroundStyle(.primary)
+                                        Spacer()
+                                        Image(systemName: "chevron.right")
+                                            .font(.system(size: 12, weight: .semibold))
+                                            .foregroundStyle(.secondary.opacity(0.4))
+                                    }
+                                    .padding(.horizontal, 14)
+                                    .padding(.vertical, 9)
+                                }
+                                .buttonStyle(.plain)
+                                if idx < products.count - 1 {
+                                    Divider().padding(.horizontal, 14)
+                                }
+                            }
+                            .padding(.bottom, 6)
+                        }
+                        .tendCard()
+                    }
+                }
             }
         }
     }
@@ -257,35 +422,7 @@ struct PlantDetailView: View {
             } else {
                 VStack(spacing: 0) {
                     ForEach(Array(sortedHistory.prefix(20).enumerated()), id: \.element.id) { idx, event in
-                        HStack(spacing: 12) {
-                            ZStack {
-                                Circle()
-                                    .fill(event.taskType.color.opacity(0.15))
-                                    .frame(width: 32, height: 32)
-                                Image(systemName: event.taskType.sfSymbol)
-                                    .font(.system(size: 13))
-                                    .foregroundStyle(event.taskType.color)
-                            }
-
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(event.taskType.displayName)
-                                    .font(.system(size: 14, weight: .medium))
-                                if let note = event.note {
-                                    Text(note)
-                                        .font(.system(size: 12))
-                                        .foregroundStyle(.secondary)
-                                }
-                            }
-
-                            Spacer()
-
-                            Text(event.completedAt.relativeDescription())
-                                .font(.system(size: 12))
-                                .foregroundStyle(.secondary)
-                        }
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 8)
-
+                        historyRow(event)
                         if idx < min(sortedHistory.count, 20) - 1 {
                             Divider().padding(.horizontal, 14)
                         }
@@ -296,7 +433,68 @@ struct PlantDetailView: View {
         }
     }
 
+    // MARK: - History row
+
+    @ViewBuilder
+    private func historyRow(_ event: CareEvent) -> some View {
+        HStack(spacing: 12) {
+            ZStack {
+                Circle()
+                    .fill(event.isSkipped
+                          ? Color.secondary.opacity(0.10)
+                          : event.taskType.color.opacity(0.15))
+                    .frame(width: 32, height: 32)
+                Image(systemName: event.isSkipped ? "xmark.circle" : event.taskType.sfSymbol)
+                    .font(.system(size: 13))
+                    .foregroundStyle(event.isSkipped ? Color.secondary : event.taskType.color)
+            }
+
+            VStack(alignment: .leading, spacing: 1) {
+                Text(event.isSkipped
+                     ? "\(event.taskType.displayName) — missed"
+                     : event.taskType.displayName)
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(event.isSkipped ? .secondary : .primary)
+                if let used = productsLine(event) {
+                    Text(used)
+                        .font(.system(size: 12))
+                        .foregroundStyle(event.taskType.color.opacity(0.85))
+                }
+                if let note = event.note {
+                    Text(note)
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            Spacer()
+
+            Text(event.completedAt.relativeDescription())
+                .font(.system(size: 12))
+                .foregroundStyle(.secondary)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .opacity(event.isSkipped ? 0.75 : 1)
+    }
+
     // MARK: - Actions
+
+    private func handleMarkDone(task: CareTask) {
+        let feedProducts = (plant.products ?? []).filter { $0.category == .feed && !$0.isArchived }
+        if task.taskType == .feed && feedProducts.count > 1 {
+            taskForFeedPicker = task
+        } else if task.taskType == .feed && feedProducts.count == 1 {
+            let event = task.markDone()
+            event.plant = plant
+            event.productsUsed = feedProducts
+            context.insert(event)
+            plant.careHistory = (plant.careHistory ?? []) + [event]
+            NotificationService.shared.schedule(task: task, plant: plant)
+        } else {
+            markDone(task: task)
+        }
+    }
 
     private func markDone(task: CareTask) {
         let event = task.markDone()
@@ -304,6 +502,52 @@ struct PlantDetailView: View {
         context.insert(event)
         plant.careHistory = (plant.careHistory ?? []) + [event]
         NotificationService.shared.schedule(task: task, plant: plant)
+    }
+
+    private func productsLine(_ event: CareEvent) -> String? {
+        var parts: [String] = (event.productsUsed ?? []).map(\.name)
+        if let ff = event.freeFormProduct, !ff.isEmpty { parts.append(ff) }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    private func processSkippedCycles() {
+        let now = Date()
+        var changed = false
+        for task in plant.careTasks ?? [] {
+            guard task.isEnabled,
+                  let anchor = task.anchorWeekday,
+                  let nextDue = task.nextDue,
+                  let skip = Scheduler.skippedCycle(
+                      scheduledNextDue: nextDue,
+                      intervalDays: task.intervalDays,
+                      anchorWeekday: anchor,
+                      asOf: now
+                  )
+            else { continue }
+
+            let alreadyRecorded = (plant.careHistory ?? []).contains { e in
+                e.isSkipped &&
+                e.taskType == task.taskType &&
+                Calendar.current.isDate(e.completedAt, inSameDayAs: skip.missedDate)
+            }
+            guard !alreadyRecorded else { continue }
+
+            let dayName = Calendar.current.weekdaySymbols[(anchor - 1) % 7]
+            let event = CareEvent(
+                taskType: task.taskType,
+                completedAt: skip.missedDate,
+                note: "Missed — skipped to next \(dayName)",
+                isSkipped: true
+            )
+            event.plant = plant
+            context.insert(event)
+            if plant.careHistory == nil { plant.careHistory = [] }
+            plant.careHistory?.append(event)
+
+            task.nextDue = skip.newNextDue
+            changed = true
+        }
+        if changed { WidgetReloadService.reloadAll() }
     }
 
     private func fetchAI() {

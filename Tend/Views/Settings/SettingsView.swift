@@ -92,6 +92,26 @@ struct SettingsView: View {
                         .foregroundStyle(.secondary)
                 }
 
+                Section("Organisation") {
+                    NavigationLink {
+                        GroupsView()
+                    } label: {
+                        Label("Manage groups", systemImage: "folder.fill")
+                    }
+                    .foregroundStyle(Color.tendGreen)
+
+                    NavigationLink {
+                        RoutinesView()
+                    } label: {
+                        Label("Routines", systemImage: "clock.arrow.2.circlepath")
+                    }
+                    .foregroundStyle(Color.tendGreen)
+
+                    Text("Groups tag plants with custom labels. Routines are saved bulk-reschedule actions you can run with one tap.")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                }
+
                 Section("About") {
                     LabeledContent("Version", value: appVersion)
                     LabeledContent("Plants tracked", value: "\(plants.count)")

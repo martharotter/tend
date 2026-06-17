@@ -1,1 +1,1 @@
-typealias CareTask = TendSchemaV3.CareTask
+typealias CareTask = TendSchemaV5.CareTask

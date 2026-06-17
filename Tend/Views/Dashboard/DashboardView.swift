@@ -9,6 +9,7 @@ struct DashboardView: View {
     @State private var selectedPlant: Plant?
     @State private var showAddPlant = false
     @State private var justCompleted: UUID?
+    @State private var taskForFeedPicker: CareTask? = nil
 
     private var dueTasks: [CareTask] {
         allTasks
@@ -92,6 +93,12 @@ struct DashboardView: View {
             .navigationDestination(item: $selectedPlant) { plant in
                 PlantDetailView(plant: plant)
             }
+            .sheet(item: $taskForFeedPicker) { task in
+                FeedPickerSheet(task: task) {
+                    justCompleted = task.id
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { justCompleted = nil }
+                }
+            }
         }
     }
 
@@ -159,15 +166,21 @@ struct DashboardView: View {
 
     private func markDone(task: CareTask) {
         guard let plant = task.plant else { return }
+        let feedProducts = (plant.products ?? []).filter { $0.category == .feed && !$0.isArchived }
+        if task.taskType == .feed && feedProducts.count > 1 {
+            taskForFeedPicker = task
+            return
+        }
         let event = task.markDone()
         event.plant = plant
+        if task.taskType == .feed && feedProducts.count == 1 {
+            event.productsUsed = feedProducts
+        }
         context.insert(event)
         plant.careHistory = (plant.careHistory ?? []) + [event]
         NotificationService.shared.schedule(task: task, plant: plant)
         WidgetReloadService.reloadAll()
         justCompleted = task.id
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            justCompleted = nil
-        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { justCompleted = nil }
     }
 }

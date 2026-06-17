@@ -1,1 +1,1 @@
-typealias CareEvent = TendSchemaV3.CareEvent
+typealias CareEvent = TendSchemaV5.CareEvent

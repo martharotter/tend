@@ -3,6 +3,16 @@ options:
   bundleIdPrefix: com.martha
   deploymentTarget:
     iOS: "17.0"
+  createIntermediateGroups: true
+
+schemes:
+  TendTests:
+    build:
+      targets:
+        TendTests: all
+    test:
+      targets:
+        - TendTests
 
 settings:
   base:
@@ -26,6 +36,7 @@ targets:
     resources:
       - path: Tend/Resources/Assets.xcassets
       - path: Tend/Resources/plant_care_database.json
+      - path: Tend/Resources/StarterProducts.json
       - path: Tend/Resources/Secrets.plist
         optional: true
     info:
@@ -87,3 +98,18 @@ targets:
         CODE_SIGN_ENTITLEMENTS: TendWidget/TendWidget.entitlements
         SWIFT_VERSION: "6.0"
         SWIFT_STRICT_CONCURRENCY: minimal
+
+  TendTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: TendTests
+    dependencies:
+      - target: Tend
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.martha.TendTests
+        SWIFT_VERSION: "6.0"
+        SWIFT_STRICT_CONCURRENCY: minimal
+        GENERATE_INFOPLIST_FILE: "YES"

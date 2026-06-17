@@ -1,0 +1,119 @@
+[
+  {
+    "name": "Tomorite",
+    "category": "feed",
+    "form": "liquid",
+    "dilutionNotes": "20ml per 4.5L water",
+    "dosageNotes": "Apply every 7–14 days during growing season",
+    "purchasedFrom": null,
+    "notes": "High-potassium tomato feed, good for all flowering and fruiting plants."
+  },
+  {
+    "name": "Baby Bio Original",
+    "category": "feed",
+    "form": "liquid",
+    "dilutionNotes": "10 drops per 500ml water",
+    "dosageNotes": "Apply monthly in growing season",
+    "purchasedFrom": null,
+    "notes": null
+  },
+  {
+    "name": "Baby Bio Citrus",
+    "category": "feed",
+    "form": "liquid",
+    "dilutionNotes": "10 drops per 500ml water",
+    "dosageNotes": "Apply monthly in growing season, every 6–8 weeks in winter",
+    "purchasedFrom": null,
+    "notes": "Formulated for citrus and Mediterranean plants."
+  },
+  {
+    "name": "Growmore Granular",
+    "category": "feed",
+    "form": "granular",
+    "dilutionNotes": null,
+    "dosageNotes": "Scatter 70g per sq metre around the base, water in",
+    "purchasedFrom": null,
+    "notes": "Balanced NPK fertiliser, good for spring top-dressing."
+  },
+  {
+    "name": "Osmocote Slow Release",
+    "category": "feed",
+    "form": "granular",
+    "dilutionNotes": null,
+    "dosageNotes": "Mix into compost at potting or top-dress. Releases over 6 months.",
+    "purchasedFrom": null,
+    "notes": null
+  },
+  {
+    "name": "Seasol Seaweed Tonic",
+    "category": "feed",
+    "form": "liquid",
+    "dilutionNotes": "10ml per 9L water",
+    "dosageNotes": "Apply every 2 weeks as a soil drench or foliar spray",
+    "purchasedFrom": null,
+    "notes": "Organic seaweed concentrate. Improves root development and stress tolerance."
+  },
+  {
+    "name": "Provanto Bug Killer",
+    "category": "pestTreatment",
+    "form": "liquid",
+    "dilutionNotes": "15ml per 1L water",
+    "dosageNotes": "Spray thoroughly to cover all leaf surfaces including undersides",
+    "purchasedFrom": null,
+    "notes": "Systemic insecticide. Effective against whitefly, aphids, and vine weevil larvae."
+  },
+  {
+    "name": "SB Plant Invigorator",
+    "category": "pestTreatment",
+    "form": "spray",
+    "dilutionNotes": "Ready to use, or dilute 1:10 from concentrate",
+    "dosageNotes": "Spray all leaf surfaces. Can be used weekly as a preventative.",
+    "purchasedFrom": null,
+    "notes": "Physical mode of action — safe around pets when dry. Tackles whitefly, red spider mite, and powdery mildew."
+  },
+  {
+    "name": "Neem Oil",
+    "category": "pestTreatment",
+    "form": "liquid",
+    "dilutionNotes": "5ml oil + 1ml dish soap per 1L warm water",
+    "dosageNotes": "Shake well before each use. Apply every 7 days until resolved.",
+    "purchasedFrom": null,
+    "notes": "Natural broad-spectrum pest repellent. Do not apply in direct sun."
+  },
+  {
+    "name": "Perlite",
+    "category": "soilAmendment",
+    "form": "granular",
+    "dilutionNotes": null,
+    "dosageNotes": "Mix 1 part perlite to 3–4 parts compost for improved drainage and aeration",
+    "purchasedFrom": null,
+    "notes": "Essential for succulents, cacti, and any plant prone to overwatering."
+  },
+  {
+    "name": "Orchid Bark",
+    "category": "soilAmendment",
+    "form": "solid",
+    "dilutionNotes": null,
+    "dosageNotes": "Use as the primary growing medium for orchids and epiphytes",
+    "purchasedFrom": null,
+    "notes": null
+  },
+  {
+    "name": "Horticultural Grit",
+    "category": "soilAmendment",
+    "form": "granular",
+    "dilutionNotes": null,
+    "dosageNotes": "Add at 10–20% to compost mix for cacti, succulents, and alpine plants",
+    "purchasedFrom": null,
+    "notes": null
+  },
+  {
+    "name": "Worm Castings",
+    "category": "soilAmendment",
+    "form": "solid",
+    "dilutionNotes": null,
+    "dosageNotes": "Mix into potting compost at 10–20%, or use as a top dressing",
+    "purchasedFrom": null,
+    "notes": "Rich organic amendment. Excellent for vegetables and heavy-feeding plants."
+  }
+]
